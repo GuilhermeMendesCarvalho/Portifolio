@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guilherme Mendes Carvalho — Full-Stack Developer</title>
+  <meta name="description" content="Desenvolvedor Full-Stack com 4+ anos de experiência em Node.js, TypeScript e PL/SQL. Sistemas em produção real para prefeituras, e-commerce e ERPs omnichannel." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117; --bg2: #161b22; --bg3: #1c2128;
+      --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+      --accent: #58a6ff; --accent2: #3fb950; --accent3: #f78166;
+      --purple: #bc8cff; --yellow: #e3b341; --orange: #ffa657;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; overflow-x: hidden; }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(13,17,23,.9); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem; height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo { font-family: 'JetBrains Mono', monospace; font-size: .9rem; color: var(--accent); text-decoration: none; }
+    .nav-logo span { color: var(--accent2); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: .85rem; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+
+    /* HERO */
+    #hero { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 6rem 2rem 4rem; position: relative; overflow: hidden; }
+    .hero-grid { position: absolute; inset: 0; opacity: .04; background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 40px 40px; }
+    .hero-glow { position: absolute; top: 20%; left: 50%; transform: translateX(-50%); width: 700px; height: 400px; background: radial-gradient(ellipse, rgba(88,166,255,.07) 0%, transparent 70%); pointer-events: none; }
+    .hero-content { max-width: 780px; text-align: center; position: relative; z-index: 1; }
+    .hero-tag { display: inline-flex; align-items: center; gap: .5rem; background: rgba(63,185,80,.1); border: 1px solid rgba(63,185,80,.25); color: var(--accent2); font-size: .78rem; font-weight: 600; padding: .35rem 1rem; border-radius: 999px; margin-bottom: 1.5rem; font-family: 'JetBrains Mono', monospace; letter-spacing: .05em; }
+    .hero-tag::before { content: '●'; font-size: .5rem; animation: blink 1.4s infinite; }
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+    h1 { font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+    h1 .name-accent { color: var(--accent); }
+    .hero-sub { font-size: clamp(1rem, 2.5vw, 1.2rem); color: var(--muted); margin-top: 1rem; }
+    .hero-sub strong { color: var(--text); font-weight: 600; }
+    .hero-desc { margin-top: 1.5rem; color: var(--muted); font-size: .95rem; max-width: 600px; margin-inline: auto; line-height: 1.8; }
+    .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-top: 2.5rem; }
+    .btn { display: inline-flex; align-items: center; gap: .5rem; padding: .65rem 1.5rem; border-radius: 8px; font-size: .9rem; font-weight: 600; text-decoration: none; transition: all .2s; cursor: pointer; border: none; }
+    .btn-primary { background: var(--accent); color: #0d1117; }
+    .btn-primary:hover { background: #79bbff; transform: translateY(-2px); }
+    .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .hero-stats { display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap; margin-top: 3.5rem; padding-top: 3rem; border-top: 1px solid var(--border); }
+    .stat { text-align: center; }
+    .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .stat-label { font-size: .72rem; color: var(--muted); margin-top: .2rem; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* SECTIONS */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 920px; margin: 0 auto; }
+    .section-label { font-family: 'JetBrains Mono', monospace; font-size: .75rem; color: var(--accent2); text-transform: uppercase; letter-spacing: .12em; margin-bottom: .5rem; }
+    h2 { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; letter-spacing: -.02em; }
+    .section-divider { width: 40px; height: 3px; background: linear-gradient(90deg, var(--accent), var(--purple)); border-radius: 2px; margin-top: .75rem; margin-bottom: 2.5rem; }
+
+    /* SKILLS */
+    #skills { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+    .skill-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem; transition: border-color .2s, transform .2s; }
+    .skill-card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .skill-card-icon { font-size: 1.4rem; margin-bottom: .5rem; }
+    .skill-card-title { font-size: .75rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: .6rem; }
+    .skill-tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .tag { font-size: .72rem; font-weight: 500; padding: .2rem .6rem; border-radius: 999px; font-family: 'JetBrains Mono', monospace; }
+    .tag-blue   { background: rgba(88,166,255,.12);  color: var(--accent); }
+    .tag-green  { background: rgba(63,185,80,.12);   color: var(--accent2); }
+    .tag-red    { background: rgba(247,129,102,.12); color: var(--accent3); }
+    .tag-purple { background: rgba(188,140,255,.12); color: var(--purple); }
+    .tag-yellow { background: rgba(227,179,65,.12);  color: var(--yellow); }
+    .tag-orange { background: rgba(255,166,87,.12);  color: var(--orange); }
+
+    /* EXPERIENCE */
+    .timeline { position: relative; padding-left: 1.75rem; }
+    .timeline::before { content: ''; position: absolute; left: 0; top: .5rem; bottom: 0; width: 2px; background: var(--border); border-radius: 2px; }
+    .timeline-item { position: relative; margin-bottom: 2.5rem; }
+    .timeline-item::before { content: ''; position: absolute; left: -2.15rem; top: .45rem; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); box-shadow: 0 0 0 3px rgba(88,166,255,.2); }
+    .timeline-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .5rem; margin-bottom: .3rem; }
+    .timeline-title { font-size: 1.05rem; font-weight: 700; }
+    .timeline-company { color: var(--accent); font-weight: 600; font-size: .9rem; margin-bottom: .2rem; }
+    .timeline-period { font-size: .75rem; font-family: 'JetBrains Mono', monospace; background: rgba(88,166,255,.1); color: var(--accent); padding: .2rem .7rem; border-radius: 999px; white-space: nowrap; }
+    .timeline-list { margin-top: .75rem; padding-left: 1rem; color: var(--muted); font-size: .9rem; }
+    .timeline-list li { margin-bottom: .5rem; }
+    .timeline-list li strong { color: var(--text); }
+
+    /* PROJECTS */
+    #projects { background: var(--bg2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; }
+
+    .project-card {
+      background: var(--bg3); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.6rem;
+      display: flex; flex-direction: column;
+      transition: border-color .2s, transform .2s, box-shadow .2s;
+      position: relative; overflow: hidden;
+    }
+    .project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+    .card-blue::before   { background: linear-gradient(90deg, var(--accent), var(--purple)); }
+    .card-green::before  { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+    .card-orange::before { background: linear-gradient(90deg, var(--yellow), var(--orange)); }
+    .card-purple::before { background: linear-gradient(90deg, var(--purple), var(--accent3)); }
+    .project-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,.3); }
+    .project-card.featured { border-color: rgba(63,185,80,.3); grid-column: span 2; }
+    @media (max-width: 640px) { .project-card.featured { grid-column: span 1; } }
+
+    .featured-badge { display: inline-flex; align-items: center; gap: .3rem; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent2); background: rgba(63,185,80,.1); border: 1px solid rgba(63,185,80,.25); padding: .15rem .6rem; border-radius: 999px; margin-bottom: .75rem; width: fit-content; }
+    .project-emoji { font-size: 1.8rem; margin-bottom: .75rem; }
+    .project-title { font-size: 1.1rem; font-weight: 700; margin-bottom: .4rem; }
+    .project-subtitle { font-size: .8rem; color: var(--accent); font-weight: 600; margin-bottom: .6rem; font-family: 'JetBrains Mono', monospace; }
+    .project-desc { color: var(--muted); font-size: .88rem; line-height: 1.7; flex: 1; }
+
+    .project-result { margin-top: 1rem; padding: .7rem .9rem; background: rgba(63,185,80,.06); border: 1px solid rgba(63,185,80,.18); border-radius: 8px; font-size: .83rem; color: var(--accent2); display: flex; align-items: flex-start; gap: .5rem; line-height: 1.5; }
+
+    /* Challenges */
+    .challenges { margin-top: 1rem; display: flex; flex-direction: column; gap: .5rem; }
+    .challenge { padding: .6rem .8rem; background: rgba(88,166,255,.05); border: 1px solid rgba(88,166,255,.12); border-radius: 6px; font-size: .8rem; color: var(--muted); display: flex; gap: .5rem; align-items: flex-start; line-height: 1.5; }
+    .challenge strong { color: var(--text); }
+
+    .project-stack { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: .35rem; }
+    .project-links { margin-top: 1rem; display: flex; gap: .6rem; flex-wrap: wrap; }
+    .project-link { font-size: .78rem; font-weight: 600; padding: .3rem .8rem; border-radius: 6px; text-decoration: none; transition: all .2s; display: inline-flex; align-items: center; gap: .3rem; }
+    .link-demo { background: rgba(88,166,255,.15); color: var(--accent); border: 1px solid rgba(88,166,255,.3); }
+    .link-demo:hover { background: rgba(88,166,255,.25); }
+    .link-soon { background: var(--bg); color: var(--muted); border: 1px solid var(--border); cursor: default; }
+    .link-private { background: rgba(247,129,102,.1); color: var(--accent3); border: 1px solid rgba(247,129,102,.25); cursor: default; }
+
+    /* ARCH HIGHLIGHT */
+    .arch-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+    .arch-card { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 1.2rem; text-align: center; }
+    .arch-num { font-size: 2rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
+    .arch-label { font-size: .78rem; color: var(--muted); margin-top: .3rem; }
+
+    /* EDUCATION */
+    .edu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+    .edu-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 1.25rem 1.5rem; display: flex; gap: 1rem; align-items: flex-start; transition: border-color .2s; }
+    .edu-card:hover { border-color: var(--accent); }
+    .edu-icon { font-size: 1.8rem; flex-shrink: 0; }
+    .edu-degree { font-size: .95rem; font-weight: 700; }
+    .edu-school { color: var(--accent); font-size: .85rem; font-weight: 500; margin-top: .15rem; }
+    .edu-period { color: var(--muted); font-size: .78rem; margin-top: .2rem; font-family: 'JetBrains Mono', monospace; }
+
+    /* CONTACT */
+    #contact { text-align: center; }
+    .contact-intro { color: var(--muted); max-width: 480px; margin: 0 auto 2.5rem; font-size: .95rem; line-height: 1.75; }
+    .contact-links { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .contact-link { display: flex; align-items: center; gap: .6rem; padding: .75rem 1.5rem; border-radius: 10px; background: var(--bg2); border: 1px solid var(--border); color: var(--text); text-decoration: none; font-size: .9rem; font-weight: 500; transition: all .2s; }
+    .contact-link:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .contact-link svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    /* FOOTER */
+    footer { border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--muted); font-size: .8rem; }
+    footer span { color: var(--accent3); }
+
+    /* SCREENSHOTS */
+    .screenshots-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1rem; margin-top: 1.25rem; }
+    .screenshot-frame {
+      border-radius: 10px; overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      position: relative;
+    }
+    .screenshot-bar {
+      background: var(--bg3); padding: .45rem .75rem;
+      display: flex; align-items: center; gap: .5rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .screenshot-dots { display: flex; gap: .35rem; }
+    .screenshot-dots span { width: 10px; height: 10px; border-radius: 50%; display: block; }
+    .dot-red    { background: #ff5f57; }
+    .dot-yellow { background: #febc2e; }
+    .dot-green  { background: #28c840; }
+    .screenshot-url { font-family: 'JetBrains Mono', monospace; font-size: .68rem; color: var(--muted); background: var(--bg); padding: .15rem .6rem; border-radius: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .screenshot-img { width: 100%; display: block; max-height: 260px; object-fit: cover; object-position: top; transition: max-height .35s ease; cursor: zoom-in; }
+    .screenshot-img:hover { max-height: 520px; }
+    .screenshot-shield { width: 100%; aspect-ratio: 16/10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .75rem; background: linear-gradient(135deg, rgba(188,140,255,.05), rgba(247,129,102,.05)); border: none; }
+    .screenshot-shield-icon { font-size: 2rem; opacity: .7; }
+    .screenshot-shield-label { font-size: .8rem; color: var(--muted); text-align: center; padding: 0 1rem; line-height: 1.5; }
+
+    /* REVEAL */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .6s ease, transform .6s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 640px) { nav { padding: 0 1rem; } .nav-links { display: none; } section { padding: 4rem 1.25rem; } .hero-stats { gap: 1.5rem; } }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#hero" class="nav-logo">gmc<span>.</span>dev</a>
+  <ul class="nav-links">
+    <li><a href="#skills">Habilidades</a></li>
+    <li><a href="#experience">Experiência</a></li>
+    <li><a href="#projects">Projetos</a></li>
+    <li><a href="#education">Formação</a></li>
+    <li><a href="#contact">Contato</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-tag">Disponível para oportunidades CLT</div>
+    <h1>Guilherme<br/><span class="name-accent">Mendes Carvalho</span></h1>
+    <p class="hero-sub">
+      <strong>Full-Stack Developer</strong> &amp; Especialista em Banco de Dados
+    </p>
+    <p class="hero-desc">
+      Mais de 4 anos construindo sistemas que rodam em produção real — de ERPs para prefeituras a plataformas omnichannel e e-commerces. Especialista em integrações complexas com <strong>Node.js</strong>, <strong>TypeScript</strong> e <strong>PL/SQL</strong>, com foco em arquitetura limpa e sistemas de alta disponibilidade.
+    </p>
+    <div class="hero-cta">
+      <a href="#projects" class="btn btn-primary">Ver Projetos</a>
+      <a href="#contact" class="btn btn-outline">Entrar em Contato</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">4+</div>
+        <div class="stat-label">Anos de experiência</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">20+</div>
+        <div class="stat-label">Municípios atendidos</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">20+</div>
+        <div class="stat-label">UBs em produção</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">5+</div>
+        <div class="stat-label">APIs integradas</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="section-label reveal">Habilidades Técnicas</div>
+    <h2 class="reveal">Stack &amp; Ferramentas</h2>
+    <div class="section-divider reveal"></div>
+    <div class="skills-grid">
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">💻</div>
+        <div class="skill-card-title">Linguagens</div>
+        <div class="skill-tags">
+          <span class="tag tag-blue">TypeScript</span>
+          <span class="tag tag-yellow">JavaScript</span>
+          <span class="tag tag-orange">PL/SQL</span>
+          <span class="tag tag-green">SQL</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">⚙️</div>
+        <div class="skill-card-title">Back-end</div>
+        <div class="skill-tags">
+          <span class="tag tag-green">Node.js</span>
+          <span class="tag tag-blue">Express</span>
+          <span class="tag tag-purple">Prisma ORM</span>
+          <span class="tag tag-orange">REST APIs</span>
+          <span class="tag tag-green">Webhooks</span>
+          <span class="tag tag-blue">JWT / OAuth2</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">⚛️</div>
+        <div class="skill-card-title">Front-end</div>
+        <div class="skill-tags">
+          <span class="tag tag-blue">React 19</span>
+          <span class="tag tag-purple">Vite</span>
+          <span class="tag tag-green">Tailwind CSS</span>
+          <span class="tag tag-orange">Context API</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🗄️</div>
+        <div class="skill-card-title">Bancos de Dados</div>
+        <div class="skill-tags">
+          <span class="tag tag-red">Oracle 11g</span>
+          <span class="tag tag-blue">PostgreSQL</span>
+          <span class="tag tag-orange">MySQL</span>
+          <span class="tag tag-purple">NeonDB</span>
+          <span class="tag tag-green">Modelagem Relacional</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🔗</div>
+        <div class="skill-card-title">Integrações & APIs</div>
+        <div class="skill-tags">
+          <span class="tag tag-yellow">Mercado Livre</span>
+          <span class="tag tag-green">Mercado Pago</span>
+          <span class="tag tag-blue">Melhor Envio</span>
+          <span class="tag tag-purple">Telegram Bot</span>
+          <span class="tag tag-orange">Cloudinary</span>
+          <span class="tag tag-green">Resend</span>
+          <span class="tag tag-blue">ViaCEP</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🛡️</div>
+        <div class="skill-card-title">Segurança & Qualidade</div>
+        <div class="skill-tags">
+          <span class="tag tag-red">Helmet</span>
+          <span class="tag tag-blue">Zod</span>
+          <span class="tag tag-purple">Rate Limiting</span>
+          <span class="tag tag-orange">Sentry</span>
+          <span class="tag tag-green">HMAC-SHA256</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🚀</div>
+        <div class="skill-card-title">Infra & DevOps</div>
+        <div class="skill-tags">
+          <span class="tag tag-blue">Vercel</span>
+          <span class="tag tag-purple">Railway</span>
+          <span class="tag tag-green">Render</span>
+          <span class="tag tag-yellow">Cloudinary CDN</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🏛️</div>
+        <div class="skill-card-title">Oracle Suite</div>
+        <div class="skill-tags">
+          <span class="tag tag-red">Oracle Forms</span>
+          <span class="tag tag-orange">Oracle Reports</span>
+          <span class="tag tag-purple">Oracle Designer</span>
+          <span class="tag tag-yellow">Oracle Developer</span>
+          <span class="tag tag-blue">Procedures</span>
+          <span class="tag tag-green">Functions</span>
+          <span class="tag tag-orange">Scripts SQL</span>
+        </div>
+      </div>
+
+      <div class="skill-card reveal">
+        <div class="skill-card-icon">🧩</div>
+        <div class="skill-card-title">Arquitetura</div>
+        <div class="skill-tags">
+          <span class="tag tag-blue">Clean Architecture</span>
+          <span class="tag tag-purple">Repository Pattern</span>
+          <span class="tag tag-green">Use Cases</span>
+          <span class="tag tag-orange">Domain-Driven</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="section-label reveal">Carreira</div>
+    <h2 class="reveal">Experiência Profissional</h2>
+    <div class="section-divider reveal"></div>
+    <div class="timeline">
+      <div class="timeline-item reveal">
+        <div class="timeline-header">
+          <div>
+            <div class="timeline-title">Programador PL/SQL</div>
+            <div class="timeline-company">Gemmap</div>
+          </div>
+          <span class="timeline-period">2022 — Atualmente</span>
+        </div>
+        <ul class="timeline-list">
+          <li><strong>Escala pública real:</strong> Sistemas de gestão pública em mais de <strong>20 municípios</strong>, convertendo regras de negócio críticas em soluções de software de alta confiabilidade.</li>
+          <li><strong>Saúde Pública:</strong> Sustentação de sistemas para redes municipais com <strong>mais de 20 Unidades Básicas de Saúde (UBS)</strong> — só o município de Santa Cruz do Rio Pardo conta com mais de 20 UBs em operação. Alta disponibilidade e integridade de dados críticos.</li>
+          <li><strong>Gestão Tributária:</strong> Módulos de Dívida Ativa, Mobiliário, Imobiliário, Guias Diversas e Guias Eventuais — processos de arrecadação municipal com zero margem de erro.</li>
+          <li><strong>Educação:</strong> Desenvolvimento em squad ágil para sistema de gestão educacional municipal — lógica de negócio e experiência do usuário final.</li>
+          <li><strong>Arquitetura Oracle:</strong> Procedures, funções e scripts SQL complexos, relatórios condicionais customizados e telas avançadas em Oracle Forms, Designer e Developer.</li>
+        </ul>
+
+        <div style="margin-top:1.25rem; background:var(--bg3); border:1px solid var(--border); border-left: 3px solid var(--yellow); border-radius:8px; padding:1.1rem 1.25rem;">
+          <div style="font-size:.72rem; font-weight:700; color:var(--yellow); text-transform:uppercase; letter-spacing:.1em; margin-bottom:.6rem;">⚡ Destaque técnico — Inscrição Anual em Dívida Ativa</div>
+          <p style="font-size:.88rem; color:var(--muted); line-height:1.75;">
+            Todo início de ano, os débitos não pagos do exercício corrente precisavam ser inscritos no módulo de <strong style="color:var(--text)">Dívida Ativa</strong> — abrangendo todos os módulos tributários (Mobiliário, Imobiliário, Guias Diversas, Guias Eventuais, entre outros) para <strong style="color:var(--text)">todos os municípios atendidos simultaneamente</strong>.
+            O processo era executado dentro de um prazo rígido de <strong style="color:var(--text)">1 mês</strong> por uma equipe de apenas <strong style="color:var(--text)">2 a 3 pessoas</strong>, por meio de scripts SQL desenvolvidos em sequência — cada módulo com suas próprias regras, algumas estáveis e outras que mudavam a cada exercício.
+            Exigiu <strong style="color:var(--text)">precisão absoluta com dados fiscais reais</strong>, capacidade de adaptar scripts ao longo do prazo e trabalho coordenado sob pressão para garantir a conformidade de todos os municípios no prazo legal.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="section-label reveal">Portfólio</div>
+    <h2 class="reveal">Projetos de Destaque</h2>
+    <div class="section-divider reveal"></div>
+    <div class="projects-grid">
+
+      <!-- GM HUB - featured, span 2 -->
+      <div class="project-card card-blue featured reveal">
+        <div class="featured-badge">✦ Sistema Próprio em Produção</div>
+        <div style="display:flex; align-items:flex-start; gap:1rem; flex-wrap:wrap;">
+          <div style="flex:1; min-width:240px;">
+            <div class="project-emoji">🏪</div>
+            <div class="project-title">GM Hub — ERP Omnichannel</div>
+            <div class="project-subtitle">Backend + Central Comercial (ERP) + Loja Virtual</div>
+            <div class="project-desc">
+              Sistema de gestão comercial completo com <strong>três módulos integrados</strong>: um backend centralizado, um painel ERP para gestão interna e uma loja virtual conectada ao mesmo backend. Estoque unificado evita overselling — qualquer venda, seja pelo site ou pelo Mercado Livre, debita do mesmo lugar.
+              <br/><br/>
+              Todos os pedidos chegam em um único lugar e geram notificação automática por <strong>Telegram e e-mail</strong>. O ERP permite gerenciar produtos, notas fiscais, sincronizar anúncios no Mercado Livre e acompanhar pedidos de todas as origens.
+            </div>
+            <div class="project-result">
+              <span>📦</span>
+              <span>Mais de 1 ano vendendo ativamente no Mercado Livre, com pedidos gerenciados centralizadamente. A plataforma elimina o risco de vender um produto sem estoque ao sincronizar tudo em tempo real.</span>
+            </div>
+          </div>
+          <div style="flex:1; min-width:240px;">
+            <div style="font-size:.75rem; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:.75rem;">⚡ Desafios Técnicos Resolvidos</div>
+            <div class="challenges">
+              <div class="challenge">🔄 <div><strong>Sincronização Omnichannel:</strong> OAuth2 com o Mercado Livre + renovação automática de token 10 min antes do vencimento, dentro do próprio webhook handler.</div></div>
+              <div class="challenge">🧩 <div><strong>Mapeamento de Kits:</strong> 1 anúncio no Mercado Livre pode representar N produtos internos (kits/bundles) — sistema de ExternalMapping traduz o SKU externo para múltiplos produtos com quantidades.</div></div>
+              <div class="challenge">🔒 <div><strong>Segurança de Webhooks:</strong> Validação de assinatura HMAC-SHA256 no padrão do Mercado Pago (manifest <code>id:…;request-id:…;ts:…</code>) para garantir autenticidade de cada notificação.</div></div>
+              <div class="challenge">📦 <div><strong>Lógica de Frete:</strong> Calcula caixa consolidada para múltiplos produtos (empilhamento), com fallback automático para produtos sem dimensões cadastradas e margem de segurança de 5%.</div></div>
+              <div class="challenge">🚫 <div><strong>Status Imutável:</strong> Pedidos nunca retroagem de estado — implementado com array de prioridade de status que bloqueia atualizações inválidas (ex: DELIVERED nunca volta para PAID).</div></div>
+              <div class="challenge">🏗️ <div><strong>Fail-fast em Boot:</strong> Detecção automática de credenciais sandbox em ambiente de produção — aborta a inicialização antes de subir se houver configuração inválida.</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="arch-grid">
+          <div class="arch-card"><div class="arch-num">19+</div><div class="arch-label">Use Cases implementados</div></div>
+          <div class="arch-card"><div class="arch-num">5+</div><div class="arch-label">Integrações externas</div></div>
+          <div class="arch-card"><div class="arch-num">3</div><div class="arch-label">Módulos integrados</div></div>
+          <div class="arch-card"><div class="arch-num">100%</div><div class="arch-label">TypeScript strict mode</div></div>
+        </div>
+        <!-- Previews da loja pública + ERP -->
+        <div class="screenshots-row" style="margin-top:1.25rem;">
+          <div class="screenshot-frame">
+            <div class="screenshot-bar">
+              <div class="screenshot-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+              <span class="screenshot-url">gmhome.com.br — loja</span>
+            </div>
+            <a href="https://www.gmhome.com.br/" target="_blank" rel="noopener">
+              <img class="screenshot-img" src="gmhome-screenshot.png" alt="GM Home — Loja Virtual" title="Clique para visitar gmhome.com.br" />
+            </a>
+          </div>
+          <div class="screenshot-frame">
+            <div class="screenshot-bar">
+              <div class="screenshot-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+              <span class="screenshot-url">Central Comercial — ERP (acesso restrito)</span>
+            </div>
+            <img class="screenshot-img" src="erp-dashboard.png" alt="Central Comercial — Painel ERP" style="cursor:default;" />
+          </div>
+        </div>
+
+        <!-- Bloco de apresentação do Central Comercial -->
+        <div style="margin-top:1rem; background:var(--bg); border:1px solid var(--border); border-left:3px solid var(--purple); border-radius:8px; padding:1rem 1.25rem;">
+          <div style="font-size:.72rem; font-weight:700; color:var(--purple); text-transform:uppercase; letter-spacing:.1em; margin-bottom:.5rem;">🔒 Central Comercial — Acesso Restrito</div>
+          <p style="font-size:.83rem; color:var(--muted); line-height:1.7;">
+            O painel ERP é de uso exclusivo e não possui acesso público. Demonstração disponível mediante solicitação — posso apresentar via videochamada ou compartilhar uma gravação do fluxo completo com dados de demonstração.
+          </p>
+        </div>
+
+        <div class="project-stack" style="margin-top:1.25rem;">
+          <span class="tag tag-blue">TypeScript</span>
+          <span class="tag tag-green">Node.js</span>
+          <span class="tag tag-orange">Express</span>
+          <span class="tag tag-purple">Prisma ORM</span>
+          <span class="tag tag-blue">PostgreSQL</span>
+          <span class="tag tag-green">Clean Architecture</span>
+          <span class="tag tag-yellow">Mercado Livre API</span>
+          <span class="tag tag-green">Mercado Pago</span>
+          <span class="tag tag-blue">Melhor Envio</span>
+          <span class="tag tag-purple">Telegram Bot</span>
+          <span class="tag tag-orange">Cloudinary</span>
+          <span class="tag tag-red">Sentry</span>
+          <span class="tag tag-green">Zod</span>
+          <span class="tag tag-blue">Helmet</span>
+          <span class="tag tag-purple">Railway</span>
+          <span class="tag tag-yellow">Resend</span>
+          <span class="tag tag-orange">JWT / bcrypt</span>
+        </div>
+        <div class="project-links">
+          <a href="https://www.gmhome.com.br/" target="_blank" rel="noopener" class="project-link link-demo">↗ Visitar Loja</a>
+          <span class="project-link link-private">🔒 ERP Privado</span>
+        </div>
+      </div>
+
+      <!-- Wings Cookies -->
+      <div class="project-card card-green reveal">
+        <div class="featured-badge">✦ Em Produção</div>
+        <div class="project-emoji">🍪</div>
+        <div class="project-title">Wings Cookies</div>
+        <div class="project-subtitle">E-commerce · React 19 + TypeScript + Vite</div>
+        <div class="project-desc">
+          Plataforma de e-commerce para confeitaria artesanal. Cardápio interativo com carrinho de compras, cálculo automático de frete grátis e checkout que envia o pedido formatado direto ao WhatsApp — sem taxas de intermediários.
+          <br/><br/>
+          A loja integra <strong>ViaCEP</strong> para preenchimento automático de endereço, exibe vídeos dos produtos e suporta combos e perfis de sabor. O modelo de checkout via WhatsApp garante margem muito superior ao iFood.
+        </div>
+        <div class="project-result">
+          <span>📈</span>
+          <span>Responsável por aumento real nas vendas com margem muito superior ao iFood. O site virou o principal canal de vendas da confeitaria.</span>
+        </div>
+        <div class="challenges">
+          <div class="challenge">💬 <div><strong>Checkout sem backend:</strong> Toda a lógica de carrinho, frete e montagem do pedido roda 100% no frontend — pedido formatado em Markdown enviado via <code>wa.me</code>.</div></div>
+          <div class="challenge">🎁 <div><strong>Lógica de frete inteligente:</strong> Retirada grátis, entrega com taxa fixa, frete grátis a partir de 6 itens — com contador "faltam X cookies" para incentivar o cliente.</div></div>
+        </div>
+        <div class="project-stack">
+          <span class="tag tag-blue">React 19</span>
+          <span class="tag tag-green">TypeScript</span>
+          <span class="tag tag-purple">Vite</span>
+          <span class="tag tag-orange">Tailwind CSS</span>
+          <span class="tag tag-blue">Context API</span>
+          <span class="tag tag-green">ViaCEP</span>
+          <span class="tag tag-yellow">WhatsApp API</span>
+          <span class="tag tag-purple">Vercel</span>
+        </div>
+        <div class="screenshots-row">
+          <div class="screenshot-frame">
+            <div class="screenshot-bar">
+              <div class="screenshot-dots"><span class="dot-red"></span><span class="dot-yellow"></span><span class="dot-green"></span></div>
+              <span class="screenshot-url">wingscookies.com.br</span>
+            </div>
+            <a href="https://www.wingscookies.com.br/" target="_blank" rel="noopener">
+              <img class="screenshot-img" src="wings-screenshot.png" alt="Wings Cookies — E-commerce" title="Clique para visitar wingscookies.com.br" />
+            </a>
+          </div>
+        </div>
+        <div class="project-links" style="margin-top:1rem;">
+          <a href="https://www.wingscookies.com.br/" target="_blank" rel="noopener" class="project-link link-demo">↗ Visitar Site</a>
+          <span class="project-link link-private">🔒 Código Privado</span>
+        </div>
+      </div>
+
+      <!-- E-commerce / LLM Lab placeholder cards -->
+      <div class="project-card card-orange reveal">
+        <div class="project-emoji">🤖</div>
+        <div class="project-title">LLM Lab</div>
+        <div class="project-subtitle">Experimentos · Node.js + TypeScript + IA</div>
+        <div class="project-desc">
+          Projetos exploratórios com modelos de linguagem — automações, chatbots e pipelines de processamento de texto integrados a APIs de LLMs. Foco em aplicações práticas para negócios reais.
+        </div>
+        <div class="project-stack">
+          <span class="tag tag-blue">TypeScript</span>
+          <span class="tag tag-green">Node.js</span>
+          <span class="tag tag-purple">OpenAI API</span>
+          <span class="tag tag-orange">Webhooks</span>
+        </div>
+        <div class="project-links">
+          <span class="project-link link-soon">🔬 Em desenvolvimento</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="container">
+    <div class="section-label reveal">Formação</div>
+    <h2 class="reveal">Educação</h2>
+    <div class="section-divider reveal"></div>
+    <div class="edu-grid">
+      <div class="edu-card reveal">
+        <div class="edu-icon">🎓</div>
+        <div>
+          <div class="edu-degree">Pós-Graduação — Arquitetura e Desenvolvimento Java</div>
+          <div class="edu-school">FIAP</div>
+          <div class="edu-period">2023 — 2024</div>
+          <p style="font-size:.82rem; color:var(--muted); margin-top:.6rem; line-height:1.6;">
+            Cada trimestre incluía <strong style="color:var(--text)">desafios práticos em grupo</strong> com projetos aplicados. A base sólida em SQL e modelagem relacional — construída no Oracle — permitiu transição ágil para <strong style="color:var(--text)">MySQL</strong> e depois <strong style="color:var(--text)">PostgreSQL</strong> nos projetos próprios.
+          </p>
+        </div>
+      </div>
+      <div class="edu-card reveal">
+        <div class="edu-icon">📚</div>
+        <div>
+          <div class="edu-degree">Análise e Desenvolvimento de Sistemas</div>
+          <div class="edu-school">Faculdade de Tecnologia</div>
+          <div class="edu-period">Concluído</div>
+          <p style="font-size:.82rem; color:var(--muted); margin-top:.6rem; line-height:1.6;">
+            Fundamentos de engenharia de software, algoritmos, estrutura de dados e modelagem de sistemas — base que sustenta as decisões de arquitetura nos projetos atuais.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="section-label reveal">Contato</div>
+    <h2 class="reveal">Vamos Conversar</h2>
+    <div class="section-divider reveal"></div>
+    <p class="contact-intro reveal">
+      Estou em busca de oportunidades CLT como desenvolvedor Full-Stack. Se você tem um desafio interessante ou quer conhecer melhor os projetos, me chame!
+    </p>
+    <div class="contact-links reveal">
+      <a href="mailto:guilhermemendescarvalho1@gmail.com" class="contact-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
+        guilhermemendescarvalho1@gmail.com
+      </a>
+      <a href="https://www.linkedin.com/in/guilherme-mendes-carvalho/" target="_blank" rel="noopener" class="contact-link">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        LinkedIn
+      </a>
+      <a href="https://www.gmhome.com.br/" target="_blank" rel="noopener" class="contact-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 1 0 20M2 12h20"/></svg>
+        gmhome.com.br
+      </a>
+      <a href="https://www.wingscookies.com.br/" target="_blank" rel="noopener" class="contact-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 1 0 20M2 12h20"/></svg>
+        wingscookies.com.br
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>Desenvolvido por <span>Guilherme Mendes Carvalho</span> · Todos os sistemas em produção real · 2025</p>
+</footer>
+
+<script>
+  // Intersection Observer for reveal animations
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
