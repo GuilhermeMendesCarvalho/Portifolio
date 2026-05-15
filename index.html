@@ -51,6 +51,18 @@
     .btn-primary:hover { background: #79bbff; transform: translateY(-2px); }
     .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
     .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+    .btn-cv {
+      background: linear-gradient(135deg, var(--accent2), #2ea043);
+      color: #0d1117;
+      box-shadow: 0 0 0 0 rgba(63,185,80,.45);
+      animation: pulseCV 2.4s ease-in-out infinite;
+      font-family: inherit;
+    }
+    .btn-cv:hover { transform: translateY(-2px); filter: brightness(1.06); animation: none; box-shadow: 0 6px 22px rgba(63,185,80,.35); }
+    @keyframes pulseCV {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(63,185,80,.45); }
+      50%      { box-shadow: 0 0 0 10px rgba(63,185,80,0); }
+    }
     .hero-stats { display: flex; gap: 2.5rem; justify-content: center; flex-wrap: wrap; margin-top: 3.5rem; padding-top: 3rem; border-top: 1px solid var(--border); }
     .stat { text-align: center; }
     .stat-num { font-size: 1.8rem; font-weight: 800; color: var(--accent); font-family: 'JetBrains Mono', monospace; }
@@ -223,6 +235,14 @@
     </p>
     <div class="hero-cta">
       <a href="#projects" class="btn btn-primary">Ver Projetos</a>
+      <button type="button" class="btn btn-cv" onclick="downloadCV()" aria-label="Baixar currículo em PDF">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="16" height="16" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Baixar CV (PDF)
+      </button>
       <a href="#contact" class="btn btn-outline">Entrar em Contato</a>
     </div>
     <div class="hero-stats">
@@ -628,6 +648,16 @@
     <p class="contact-intro reveal">
       Estou em busca de novos desafios como desenvolvedor Full-Stack. Se você tem um projeto interessante ou quer conhecer melhor o que já construí, me chame!
     </p>
+    <div class="reveal" style="margin-bottom:2rem;">
+      <button type="button" class="btn btn-cv" onclick="downloadCV()" aria-label="Baixar currículo em PDF" style="font-size:.95rem; padding:.8rem 1.8rem;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="18" height="18" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+          <polyline points="7 10 12 15 17 10"/>
+          <line x1="12" y1="15" x2="12" y2="3"/>
+        </svg>
+        Baixar Currículo em PDF
+      </button>
+    </div>
     <div class="contact-links reveal">
       <a href="mailto:guilhermemendescarvalho1@gmail.com" class="contact-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg>
@@ -661,6 +691,277 @@
     });
   }, { threshold: 0.12 });
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+<!-- jsPDF (gera PDF 100% texto selecionável — compatível com ATS) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+  // Gera um PDF otimizado para ATS:
+  // - texto 100% selecionável (sem imagens de fundo cobrindo conteúdo)
+  // - layout em coluna única, leitura linear de cima para baixo
+  // - fonte Helvetica padrão (universalmente reconhecida por parsers)
+  // - headings com nomes padronizados ("Resumo", "Experiência", "Habilidades", "Formação", "Contato")
+  // - palavras-chave técnicas bem distribuídas no corpo
+  // - metadata (title, author, keywords, subject) preenchidos
+  function downloadCV() {
+    if (typeof window.jspdf === 'undefined') {
+      alert('Aguarde — o gerador de PDF ainda está carregando. Tente novamente em 1 segundo.');
+      return;
+    }
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
+
+    // Metadados (lidos por sistemas de ATS e gerenciadores de arquivos)
+    doc.setProperties({
+      title: 'Curriculo - Guilherme Mendes Carvalho - Desenvolvedor Full-Stack',
+      subject: 'Curriculo profissional - Full-Stack Developer Node.js TypeScript PostgreSQL PL/SQL',
+      author: 'Guilherme Mendes Carvalho',
+      keywords: 'Full-Stack Developer, Node.js, TypeScript, JavaScript, React, PostgreSQL, MySQL, Oracle, PL/SQL, Prisma, Express, REST API, Clean Architecture, Mercado Livre, Mercado Pago, Webhooks, JWT, OAuth2, HMAC, Zod, Helmet, Vercel, Railway, Render, Cloudinary, Sentry, Git, GitHub, Desenvolvedor Backend, Desenvolvedor Frontend, Engenheiro de Software',
+      creator: 'gmc.dev'
+    });
+
+    const PAGE_W = doc.internal.pageSize.getWidth();
+    const PAGE_H = doc.internal.pageSize.getHeight();
+    const MARGIN_X = 48;
+    const MARGIN_TOP = 48;
+    const MARGIN_BOTTOM = 48;
+    const CONTENT_W = PAGE_W - MARGIN_X * 2;
+
+    // Paleta segura para impressão e leitura ATS (texto sempre escuro)
+    const COLOR_TEXT = [20, 24, 31];
+    const COLOR_MUTED = [90, 95, 105];
+    const COLOR_ACCENT = [22, 99, 192]; // azul escuro, alto contraste
+    const COLOR_HEADER_BG = [240, 244, 250];
+
+    let y = MARGIN_TOP;
+
+    const ensureSpace = (needed) => {
+      if (y + needed > PAGE_H - MARGIN_BOTTOM) {
+        doc.addPage();
+        y = MARGIN_TOP;
+      }
+    };
+
+    const setText = (size, style = 'normal', color = COLOR_TEXT) => {
+      doc.setFont('helvetica', style);
+      doc.setFontSize(size);
+      doc.setTextColor(color[0], color[1], color[2]);
+    };
+
+    const writeParagraph = (text, size = 10.5, style = 'normal', color = COLOR_TEXT, leading = 1.35) => {
+      setText(size, style, color);
+      const lines = doc.splitTextToSize(text, CONTENT_W);
+      const lineH = size * leading * 0.5;
+      lines.forEach(line => {
+        ensureSpace(lineH);
+        doc.text(line, MARGIN_X, y);
+        y += lineH;
+      });
+    };
+
+    const sectionTitle = (label) => {
+      ensureSpace(34);
+      y += 8;
+      doc.setFillColor(COLOR_HEADER_BG[0], COLOR_HEADER_BG[1], COLOR_HEADER_BG[2]);
+      doc.rect(MARGIN_X - 6, y - 11, CONTENT_W + 12, 18, 'F');
+      setText(11.5, 'bold', COLOR_ACCENT);
+      doc.text(label.toUpperCase(), MARGIN_X, y + 2);
+      y += 18;
+      // linha sutil de separação
+      doc.setDrawColor(220, 226, 235);
+      doc.setLineWidth(0.5);
+      doc.line(MARGIN_X, y, MARGIN_X + CONTENT_W, y);
+      y += 10;
+    };
+
+    const bullet = (text, size = 10) => {
+      setText(size, 'normal', COLOR_TEXT);
+      const indent = 14;
+      const lines = doc.splitTextToSize(text, CONTENT_W - indent);
+      const lineH = size * 1.35 * 0.5;
+      lines.forEach((line, i) => {
+        ensureSpace(lineH);
+        if (i === 0) doc.text('•', MARGIN_X, y);
+        doc.text(line, MARGIN_X + indent, y);
+        y += lineH;
+      });
+    };
+
+    // ========== CABECALHO ==========
+    setText(22, 'bold', COLOR_TEXT);
+    doc.text('Guilherme Mendes Carvalho', MARGIN_X, y);
+    y += 22;
+
+    setText(12.5, 'normal', COLOR_ACCENT);
+    doc.text('Desenvolvedor Full-Stack | Node.js, TypeScript, PostgreSQL e PL/SQL', MARGIN_X, y);
+    y += 16;
+
+    setText(9.5, 'normal', COLOR_MUTED);
+    const contactLine = 'guilhermemendescarvalho1@gmail.com  |  linkedin.com/in/guilherme-mendes-carvalho  |  gmhome.com.br  |  Brasil';
+    doc.text(contactLine, MARGIN_X, y);
+    y += 8;
+
+    doc.setDrawColor(200, 208, 220);
+    doc.setLineWidth(0.8);
+    doc.line(MARGIN_X, y + 4, MARGIN_X + CONTENT_W, y + 4);
+    y += 14;
+
+    // ========== RESUMO ==========
+    sectionTitle('Resumo Profissional');
+    writeParagraph(
+      'Desenvolvedor Full-Stack com mais de 4 anos de experiencia construindo sistemas em producao real para prefeituras, e-commerces e plataformas omnichannel. Especialista em integracoes complexas, modelagem relacional e arquitetura limpa. Domino Node.js, TypeScript, Express, Prisma, React, PostgreSQL, MySQL e Oracle PL/SQL. Atendo mais de 20 municipios com sistemas de gestao publica de alta disponibilidade e mantenho um ERP omnichannel proprio integrado a Mercado Livre, Mercado Pago e Melhor Envio.',
+      10.5
+    );
+
+    // ========== HABILIDADES ==========
+    sectionTitle('Habilidades Tecnicas');
+
+    const skillRow = (label, items) => {
+      ensureSpace(14);
+      setText(10, 'bold', COLOR_TEXT);
+      doc.text(label + ':', MARGIN_X, y);
+      setText(10, 'normal', COLOR_TEXT);
+      const labelWidth = doc.getTextWidth(label + ': ');
+      const lines = doc.splitTextToSize(items, CONTENT_W - labelWidth);
+      lines.forEach((line, i) => {
+        if (i === 0) {
+          doc.text(line, MARGIN_X + labelWidth, y);
+        } else {
+          y += 12;
+          ensureSpace(12);
+          doc.text(line, MARGIN_X, y);
+        }
+      });
+      y += 14;
+    };
+
+    skillRow('Linguagens', 'TypeScript, JavaScript, PL/SQL, SQL, HTML5, CSS3');
+    skillRow('Back-end', 'Node.js, Express, Prisma ORM, REST APIs, Webhooks, JWT, OAuth2, HMAC-SHA256');
+    skillRow('Front-end', 'React 19, Vite, Tailwind CSS, Context API');
+    skillRow('Bancos de Dados', 'PostgreSQL, MySQL, Oracle 11g, NeonDB, Modelagem Relacional');
+    skillRow('Oracle Suite', 'Oracle Forms, Reports, Designer, Developer, SQL Developer, Procedures, Functions');
+    skillRow('Integracoes', 'Mercado Livre API, Mercado Pago, Melhor Envio, Telegram Bot, Cloudinary, Resend, ViaCEP');
+    skillRow('Seguranca & Qualidade', 'Helmet, Zod, Rate Limiting, Sentry, HMAC-SHA256, Validacao de assinatura');
+    skillRow('Infra & DevOps', 'Vercel, Railway, Render, Cloudinary CDN, Git, GitHub');
+    skillRow('Arquitetura', 'Clean Architecture, Repository Pattern, Use Cases, Domain-Driven Design');
+
+    // ========== EXPERIENCIA ==========
+    sectionTitle('Experiencia Profissional');
+
+    ensureSpace(28);
+    setText(11.5, 'bold', COLOR_TEXT);
+    doc.text('Programador PL/SQL', MARGIN_X, y);
+    setText(10, 'normal', COLOR_MUTED);
+    doc.text('2022 - Atual', MARGIN_X + CONTENT_W, y, { align: 'right' });
+    y += 14;
+    setText(10.5, 'bold', COLOR_ACCENT);
+    doc.text('Gemmap', MARGIN_X, y);
+    y += 14;
+
+    bullet('Escala publica real: sistemas de gestao publica em mais de 20 municipios, traduzindo regras de negocio criticas em software de alta confiabilidade.');
+    bullet('Saude Publica: sustentacao de sistemas para redes municipais com mais de 20 Unidades Basicas de Saude (UBS) - so Santa Cruz do Rio Pardo conta com mais de 20 UBs em operacao.');
+    bullet('Gestao Tributaria: modulos de Divida Ativa, Mobiliario, Imobiliario, Guias Diversas e Guias Eventuais - processos de arrecadacao municipal com zero margem de erro.');
+    bullet('Inscricao Anual em Divida Ativa: processo executado em prazo rigido de 1 mes por equipe de 2 a 3 pessoas, com scripts SQL sequenciais para todos os municipios atendidos simultaneamente.');
+    bullet('Educacao: desenvolvimento em squad agil para sistema de gestao educacional municipal.');
+    bullet('Arquitetura Oracle: procedures, funcoes e scripts SQL complexos, relatorios condicionais customizados e telas avancadas em Oracle Forms, Designer e Developer.');
+
+    // ========== PROJETOS ==========
+    sectionTitle('Projetos de Destaque');
+
+    // GM Hub
+    ensureSpace(28);
+    setText(11.5, 'bold', COLOR_TEXT);
+    doc.text('GM Hub - ERP Omnichannel (Sistema Proprio em Producao)', MARGIN_X, y);
+    y += 14;
+    setText(10, 'italic', COLOR_MUTED);
+    doc.text('TypeScript, Node.js, Express, Prisma ORM, PostgreSQL, Mercado Livre, Mercado Pago, Melhor Envio, Telegram Bot, Cloudinary, Sentry, Railway', MARGIN_X, y);
+    y += 14;
+    writeParagraph(
+      'Sistema de gestao comercial completo com tres modulos integrados: backend centralizado, painel ERP para gestao interna e loja virtual (gmhome.com.br) conectada ao mesmo backend. Estoque unificado impede overselling - qualquer venda, seja pelo site ou pelo Mercado Livre, debita do mesmo lugar. Mais de 1 ano vendendo ativamente no Mercado Livre.',
+      10
+    );
+    bullet('Sincronizacao Omnichannel: OAuth2 com Mercado Livre e renovacao automatica de token 10 minutos antes do vencimento dentro do proprio webhook handler.');
+    bullet('Seguranca de Webhooks: validacao de assinatura HMAC-SHA256 no padrao do Mercado Pago (manifest id:...;request-id:...;ts:...).');
+    bullet('Mapeamento de kits: 1 anuncio externo pode representar N produtos internos, com ExternalMapping traduzindo SKU para multiplos produtos.');
+    bullet('Logica de frete: calculo de caixa consolidada com empilhamento, fallback para produtos sem dimensoes e margem de seguranca de 5%.');
+    bullet('Status imutavel: pedidos nunca retroagem de estado (array de prioridade bloqueia transicoes invalidas).');
+    bullet('Mais de 19 use cases implementados, 5+ integracoes externas, 100% TypeScript em strict mode.');
+
+    // Wings Cookies
+    ensureSpace(28);
+    y += 6;
+    setText(11.5, 'bold', COLOR_TEXT);
+    doc.text('Wings Cookies - E-commerce em Producao', MARGIN_X, y);
+    y += 14;
+    setText(10, 'italic', COLOR_MUTED);
+    doc.text('React 19, TypeScript, Vite, Tailwind CSS, Context API, ViaCEP, WhatsApp API, Vercel', MARGIN_X, y);
+    y += 14;
+    writeParagraph(
+      'Plataforma de e-commerce para confeitaria artesanal (wingscookies.com.br). Cardapio interativo com carrinho, calculo automatico de frete gratis e checkout que envia o pedido formatado direto ao WhatsApp - sem taxas de intermediarios. Principal canal de vendas da confeitaria, com margem muito superior ao iFood.',
+      10
+    );
+    bullet('Checkout sem backend: toda a logica de carrinho, frete e montagem do pedido roda 100% no frontend - pedido formatado em Markdown enviado via wa.me.');
+    bullet('Logica de frete inteligente: retirada gratis, entrega com taxa fixa e frete gratis a partir de 6 itens, com contador "faltam X cookies" para incentivar o cliente.');
+
+    // ========== FORMACAO ==========
+    sectionTitle('Formacao Academica');
+
+    ensureSpace(28);
+    setText(11, 'bold', COLOR_TEXT);
+    doc.text('Pos-Graduacao em Full Stack Development', MARGIN_X, y);
+    setText(10, 'normal', COLOR_MUTED);
+    doc.text('Mar/2025 - Mar/2026', MARGIN_X + CONTENT_W, y, { align: 'right' });
+    y += 13;
+    setText(10, 'normal', COLOR_ACCENT);
+    doc.text('FIAP', MARGIN_X, y);
+    y += 12;
+    writeParagraph('Desafios praticos em grupo a cada trimestre. Migracao da base Oracle (Designer, SQL Developer) para MySQL Workbench e PostgreSQL nos projetos aplicados.', 10);
+
+    ensureSpace(28);
+    y += 4;
+    setText(11, 'bold', COLOR_TEXT);
+    doc.text('Bacharelado em Sistemas de Informacao', MARGIN_X, y);
+    setText(10, 'normal', COLOR_MUTED);
+    doc.text('Concluido', MARGIN_X + CONTENT_W, y, { align: 'right' });
+    y += 13;
+    setText(10, 'normal', COLOR_ACCENT);
+    doc.text('Unifio', MARGIN_X, y);
+    y += 12;
+    writeParagraph('Formacao ampla em engenharia de software, algoritmos, estrutura de dados, modelagem de sistemas, gestao e processos.', 10);
+
+    // ========== CONTATO ==========
+    sectionTitle('Contato');
+    setText(10.5, 'normal', COLOR_TEXT);
+    const contacts = [
+      ['E-mail:',    'guilhermemendescarvalho1@gmail.com'],
+      ['LinkedIn:',  'linkedin.com/in/guilherme-mendes-carvalho'],
+      ['Projeto:',   'gmhome.com.br'],
+      ['Projeto:',   'wingscookies.com.br']
+    ];
+    contacts.forEach(([k, v]) => {
+      ensureSpace(14);
+      setText(10.5, 'bold', COLOR_TEXT);
+      doc.text(k, MARGIN_X, y);
+      setText(10.5, 'normal', COLOR_ACCENT);
+      doc.text(v, MARGIN_X + 70, y);
+      y += 14;
+    });
+
+    // Rodape com numeracao de paginas (texto, nao imagem)
+    const pages = doc.getNumberOfPages();
+    for (let i = 1; i <= pages; i++) {
+      doc.setPage(i);
+      setText(8.5, 'normal', COLOR_MUTED);
+      doc.text(
+        'Guilherme Mendes Carvalho - Desenvolvedor Full-Stack - Pagina ' + i + ' de ' + pages,
+        PAGE_W / 2,
+        PAGE_H - 22,
+        { align: 'center' }
+      );
+    }
+
+    doc.save('Guilherme-Mendes-Carvalho-CV.pdf');
+  }
 </script>
 </body>
 </html>
