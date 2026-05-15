@@ -711,7 +711,6 @@
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
 
-    // Metadados (lidos por sistemas de ATS e gerenciadores de arquivos)
     doc.setProperties({
       title: 'Curriculo - Guilherme Mendes Carvalho - Desenvolvedor Full-Stack',
       subject: 'Curriculo profissional - Full-Stack Developer Node.js TypeScript PostgreSQL PL/SQL',
@@ -724,22 +723,18 @@
     const PAGE_H = doc.internal.pageSize.getHeight();
     const MARGIN_X = 48;
     const MARGIN_TOP = 48;
-    const MARGIN_BOTTOM = 48;
+    const MARGIN_BOTTOM = 44;
     const CONTENT_W = PAGE_W - MARGIN_X * 2;
 
-    // Paleta segura para impressão e leitura ATS (texto sempre escuro)
-    const COLOR_TEXT = [20, 24, 31];
-    const COLOR_MUTED = [90, 95, 105];
-    const COLOR_ACCENT = [22, 99, 192]; // azul escuro, alto contraste
-    const COLOR_HEADER_BG = [240, 244, 250];
+    const COLOR_TEXT   = [20, 24, 31];
+    const COLOR_MUTED  = [90, 95, 105];
+    const COLOR_ACCENT = [22, 99, 192];
+    const COLOR_BG     = [240, 244, 250];
 
     let y = MARGIN_TOP;
 
     const ensureSpace = (needed) => {
-      if (y + needed > PAGE_H - MARGIN_BOTTOM) {
-        doc.addPage();
-        y = MARGIN_TOP;
-      }
+      if (y + needed > PAGE_H - MARGIN_BOTTOM) { doc.addPage(); y = MARGIN_TOP; }
     };
 
     const setText = (size, style = 'normal', color = COLOR_TEXT) => {
@@ -748,91 +743,88 @@
       doc.setTextColor(color[0], color[1], color[2]);
     };
 
-    const writeParagraph = (text, size = 10.5, style = 'normal', color = COLOR_TEXT, leading = 1.35) => {
+    // lineH = size * leading (sem * 0.5 — esse era o bug que causava sobreposição)
+    const writeParagraph = (text, size = 10, style = 'normal', color = COLOR_TEXT, leading = 1.42) => {
       setText(size, style, color);
       const lines = doc.splitTextToSize(text, CONTENT_W);
-      const lineH = size * leading * 0.5;
-      lines.forEach(line => {
-        ensureSpace(lineH);
-        doc.text(line, MARGIN_X, y);
-        y += lineH;
-      });
+      const lineH = size * leading;
+      lines.forEach(line => { ensureSpace(lineH); doc.text(line, MARGIN_X, y); y += lineH; });
     };
 
     const sectionTitle = (label) => {
-      ensureSpace(34);
-      y += 8;
-      doc.setFillColor(COLOR_HEADER_BG[0], COLOR_HEADER_BG[1], COLOR_HEADER_BG[2]);
-      doc.rect(MARGIN_X - 6, y - 11, CONTENT_W + 12, 18, 'F');
+      ensureSpace(42);
+      y += 10;
+      doc.setFillColor(COLOR_BG[0], COLOR_BG[1], COLOR_BG[2]);
+      doc.rect(MARGIN_X - 6, y - 12, CONTENT_W + 12, 20, 'F');
       setText(11.5, 'bold', COLOR_ACCENT);
       doc.text(label.toUpperCase(), MARGIN_X, y + 2);
-      y += 18;
-      // linha sutil de separação
+      y += 20;
       doc.setDrawColor(220, 226, 235);
       doc.setLineWidth(0.5);
       doc.line(MARGIN_X, y, MARGIN_X + CONTENT_W, y);
       y += 10;
     };
 
-    const bullet = (text, size = 10) => {
+    const bullet = (text, size = 9.5) => {
       setText(size, 'normal', COLOR_TEXT);
-      const indent = 14;
+      const indent = 13;
       const lines = doc.splitTextToSize(text, CONTENT_W - indent);
-      const lineH = size * 1.35 * 0.5;
+      const lineH = size * 1.38;
       lines.forEach((line, i) => {
         ensureSpace(lineH);
         if (i === 0) doc.text('•', MARGIN_X, y);
         doc.text(line, MARGIN_X + indent, y);
         y += lineH;
       });
+      y += 2;
     };
 
-    // ========== CABECALHO ==========
+    // ===== CABEÇALHO =====
     setText(22, 'bold', COLOR_TEXT);
     doc.text('Guilherme Mendes Carvalho', MARGIN_X, y);
-    y += 22;
+    y += 26;
 
     setText(12.5, 'normal', COLOR_ACCENT);
     doc.text('Desenvolvedor Full-Stack | Node.js, TypeScript, PostgreSQL e PL/SQL', MARGIN_X, y);
-    y += 16;
+    y += 17;
 
     setText(9.5, 'normal', COLOR_MUTED);
-    const contactLine = 'guilhermemendescarvalho1@gmail.com  |  linkedin.com/in/guilherme-mendes-carvalho  |  gmhome.com.br  |  Brasil';
-    doc.text(contactLine, MARGIN_X, y);
-    y += 8;
-
+    doc.text('guilhermemendescarvalho1@gmail.com  |  linkedin.com/in/guilherme-mendes-carvalho  |  gmhome.com.br  |  Brasil', MARGIN_X, y);
+    y += 10;
     doc.setDrawColor(200, 208, 220);
     doc.setLineWidth(0.8);
     doc.line(MARGIN_X, y + 4, MARGIN_X + CONTENT_W, y + 4);
-    y += 14;
+    y += 18;
 
-    // ========== RESUMO ==========
+    // ===== RESUMO =====
     sectionTitle('Resumo Profissional');
     writeParagraph(
-      'Desenvolvedor Full-Stack com mais de 4 anos de experiencia construindo sistemas em producao real para prefeituras, e-commerces e plataformas omnichannel. Especialista em integracoes complexas, modelagem relacional e arquitetura limpa. Domino Node.js, TypeScript, Express, Prisma, React, PostgreSQL, MySQL e Oracle PL/SQL. Atendo mais de 20 municipios com sistemas de gestao publica de alta disponibilidade e mantenho um ERP omnichannel proprio integrado a Mercado Livre, Mercado Pago e Melhor Envio.',
-      10.5
+      'Desenvolvedor Full-Stack com mais de 4 anos de experiência construindo sistemas em produção real para prefeituras, e-commerces e plataformas omnichannel. Especialista em integrações complexas, modelagem relacional e arquitetura limpa. Domino Node.js, TypeScript, Express, Prisma, React, PostgreSQL, MySQL e Oracle PL/SQL. Atendo mais de 20 municípios com sistemas de gestão pública de alta disponibilidade e mantenho um ERP omnichannel próprio integrado ao Mercado Livre, Mercado Pago e Melhor Envio.'
     );
 
-    // ========== HABILIDADES ==========
-    sectionTitle('Habilidades Tecnicas');
+    // ===== HABILIDADES =====
+    sectionTitle('Habilidades Técnicas');
 
     const skillRow = (label, items) => {
-      ensureSpace(14);
+      ensureSpace(16);
+      // medir largura com a fonte bold antes de trocar
       setText(10, 'bold', COLOR_TEXT);
+      const labelText = label + ':  ';
+      const lw = doc.getTextWidth(labelText);
       doc.text(label + ':', MARGIN_X, y);
       setText(10, 'normal', COLOR_TEXT);
-      const labelWidth = doc.getTextWidth(label + ': ');
-      const lines = doc.splitTextToSize(items, CONTENT_W - labelWidth);
-      lines.forEach((line, i) => {
+      const valueLines = doc.splitTextToSize(items, CONTENT_W - lw);
+      const lineH = 10 * 1.38;
+      valueLines.forEach((line, i) => {
         if (i === 0) {
-          doc.text(line, MARGIN_X + labelWidth, y);
+          doc.text(line, MARGIN_X + lw, y);
         } else {
-          y += 12;
-          ensureSpace(12);
-          doc.text(line, MARGIN_X, y);
+          y += lineH;
+          ensureSpace(lineH);
+          doc.text(line, MARGIN_X + lw, y);
         }
       });
-      y += 14;
+      y += lineH + 1;
     };
 
     skillRow('Linguagens', 'TypeScript, JavaScript, PL/SQL, SQL, HTML5, CSS3');
@@ -840,123 +832,115 @@
     skillRow('Front-end', 'React 19, Vite, Tailwind CSS, Context API');
     skillRow('Bancos de Dados', 'PostgreSQL, MySQL, Oracle 11g, NeonDB, Modelagem Relacional');
     skillRow('Oracle Suite', 'Oracle Forms, Reports, Designer, Developer, SQL Developer, Procedures, Functions');
-    skillRow('Integracoes', 'Mercado Livre API, Mercado Pago, Melhor Envio, Telegram Bot, Cloudinary, Resend, ViaCEP');
-    skillRow('Seguranca & Qualidade', 'Helmet, Zod, Rate Limiting, Sentry, HMAC-SHA256, Validacao de assinatura');
+    skillRow('Integrações', 'Mercado Livre API, Mercado Pago, Melhor Envio, Telegram Bot, Cloudinary, Resend, ViaCEP');
+    skillRow('Segurança & Qualidade', 'Helmet, Zod, Rate Limiting, Sentry, HMAC-SHA256, Validação de assinatura');
     skillRow('Infra & DevOps', 'Vercel, Railway, Render, Cloudinary CDN, Git, GitHub');
     skillRow('Arquitetura', 'Clean Architecture, Repository Pattern, Use Cases, Domain-Driven Design');
 
-    // ========== EXPERIENCIA ==========
-    sectionTitle('Experiencia Profissional');
+    // ===== EXPERIÊNCIA =====
+    sectionTitle('Experiência Profissional');
 
-    ensureSpace(28);
+    ensureSpace(42);
     setText(11.5, 'bold', COLOR_TEXT);
     doc.text('Programador PL/SQL', MARGIN_X, y);
     setText(10, 'normal', COLOR_MUTED);
-    doc.text('2022 - Atual', MARGIN_X + CONTENT_W, y, { align: 'right' });
-    y += 14;
+    doc.text('2022 — Atual', MARGIN_X + CONTENT_W, y, { align: 'right' });
+    y += 16;
     setText(10.5, 'bold', COLOR_ACCENT);
     doc.text('Gemmap', MARGIN_X, y);
-    y += 14;
+    y += 16;
 
-    bullet('Escala publica real: sistemas de gestao publica em mais de 20 municipios, traduzindo regras de negocio criticas em software de alta confiabilidade.');
-    bullet('Saude Publica: sustentacao de sistemas para redes municipais com mais de 20 Unidades Basicas de Saude (UBS) - so Santa Cruz do Rio Pardo conta com mais de 20 UBs em operacao.');
-    bullet('Gestao Tributaria: modulos de Divida Ativa, Mobiliario, Imobiliario, Guias Diversas e Guias Eventuais - processos de arrecadacao municipal com zero margem de erro.');
-    bullet('Inscricao Anual em Divida Ativa: processo executado em prazo rigido de 1 mes por equipe de 2 a 3 pessoas, com scripts SQL sequenciais para todos os municipios atendidos simultaneamente.');
-    bullet('Educacao: desenvolvimento em squad agil para sistema de gestao educacional municipal.');
-    bullet('Arquitetura Oracle: procedures, funcoes e scripts SQL complexos, relatorios condicionais customizados e telas avancadas em Oracle Forms, Designer e Developer.');
+    bullet('Escala pública real: sistemas de gestão pública em mais de 20 municípios, traduzindo regras de negócio críticas em software de alta confiabilidade.');
+    bullet('Saúde Pública: sustentação de sistemas para redes municipais com mais de 20 Unidades Básicas de Saúde (UBS) — só Santa Cruz do Rio Pardo conta com mais de 20 UBs em operação.');
+    bullet('Gestão Tributária: módulos de Dívida Ativa, Mobiliário, Imobiliário, Guias Diversas e Guias Eventuais — processos de arrecadação municipal com zero margem de erro.');
+    bullet('Inscrição Anual em Dívida Ativa: processo executado em prazo rígido de 1 mês por equipe de 2 a 3 pessoas, com scripts SQL sequenciais para todos os municípios atendidos simultaneamente.');
+    bullet('Educação: desenvolvimento em squad ágil para sistema de gestão educacional municipal.');
+    bullet('Arquitetura Oracle: procedures, funções e scripts SQL complexos, relatórios condicionais customizados e telas avançadas em Oracle Forms, Designer e Developer.');
 
-    // ========== PROJETOS ==========
+    // ===== PROJETOS =====
     sectionTitle('Projetos de Destaque');
 
-    // GM Hub
-    ensureSpace(28);
+    ensureSpace(42);
     setText(11.5, 'bold', COLOR_TEXT);
-    doc.text('GM Hub - ERP Omnichannel (Sistema Proprio em Producao)', MARGIN_X, y);
-    y += 14;
-    setText(10, 'italic', COLOR_MUTED);
-    doc.text('TypeScript, Node.js, Express, Prisma ORM, PostgreSQL, Mercado Livre, Mercado Pago, Melhor Envio, Telegram Bot, Cloudinary, Sentry, Railway', MARGIN_X, y);
-    y += 14;
+    doc.text('GM Hub — ERP Omnichannel (Sistema Próprio em Produção)', MARGIN_X, y);
+    y += 15;
+    // stack com splitTextToSize para não cortar
+    writeParagraph('TypeScript, Node.js, Express, Prisma ORM, PostgreSQL, Mercado Livre, Mercado Pago, Melhor Envio, Telegram Bot, Cloudinary, Sentry, Railway', 9.5, 'italic', COLOR_MUTED);
+    y += 3;
     writeParagraph(
-      'Sistema de gestao comercial completo com tres modulos integrados: backend centralizado, painel ERP para gestao interna e loja virtual (gmhome.com.br) conectada ao mesmo backend. Estoque unificado impede overselling - qualquer venda, seja pelo site ou pelo Mercado Livre, debita do mesmo lugar. Mais de 1 ano vendendo ativamente no Mercado Livre.',
-      10
+      'Sistema de gestão comercial completo com três módulos integrados: backend centralizado, painel ERP para gestão interna e loja virtual (gmhome.com.br) conectada ao mesmo backend. Estoque unificado impede overselling — qualquer venda, seja pelo site ou pelo Mercado Livre, debita do mesmo lugar. Mais de 1 ano vendendo ativamente no Mercado Livre.'
     );
-    bullet('Sincronizacao Omnichannel: OAuth2 com Mercado Livre e renovacao automatica de token 10 minutos antes do vencimento dentro do proprio webhook handler.');
-    bullet('Seguranca de Webhooks: validacao de assinatura HMAC-SHA256 no padrao do Mercado Pago (manifest id:...;request-id:...;ts:...).');
-    bullet('Mapeamento de kits: 1 anuncio externo pode representar N produtos internos, com ExternalMapping traduzindo SKU para multiplos produtos.');
-    bullet('Logica de frete: calculo de caixa consolidada com empilhamento, fallback para produtos sem dimensoes e margem de seguranca de 5%.');
-    bullet('Status imutavel: pedidos nunca retroagem de estado (array de prioridade bloqueia transicoes invalidas).');
-    bullet('Mais de 19 use cases implementados, 5+ integracoes externas, 100% TypeScript em strict mode.');
+    bullet('Sincronização Omnichannel: OAuth2 com Mercado Livre e renovação automática de token 10 minutos antes do vencimento dentro do próprio webhook handler.');
+    bullet('Segurança de Webhooks: validação de assinatura HMAC-SHA256 no padrão do Mercado Pago (manifest id:...;request-id:...;ts:...).');
+    bullet('Mapeamento de kits: 1 anúncio externo pode representar N produtos internos, com ExternalMapping traduzindo SKU para múltiplos produtos.');
+    bullet('Lógica de frete: cálculo de caixa consolidada com empilhamento, fallback para produtos sem dimensões e margem de segurança de 5%.');
+    bullet('Status imutável: pedidos nunca retroagem de estado — array de prioridade bloqueia transições inválidas.');
+    bullet('Mais de 19 use cases implementados, 5+ integrações externas, 100% TypeScript em strict mode.');
 
-    // Wings Cookies
-    ensureSpace(28);
     y += 6;
+    ensureSpace(42);
     setText(11.5, 'bold', COLOR_TEXT);
-    doc.text('Wings Cookies - E-commerce em Producao', MARGIN_X, y);
-    y += 14;
-    setText(10, 'italic', COLOR_MUTED);
-    doc.text('React 19, TypeScript, Vite, Tailwind CSS, Context API, ViaCEP, WhatsApp API, Vercel', MARGIN_X, y);
-    y += 14;
+    doc.text('Wings Cookies — E-commerce em Produção', MARGIN_X, y);
+    y += 15;
+    writeParagraph('React 19, TypeScript, Vite, Tailwind CSS, Context API, ViaCEP, WhatsApp API, Vercel', 9.5, 'italic', COLOR_MUTED);
+    y += 3;
     writeParagraph(
-      'Plataforma de e-commerce para confeitaria artesanal (wingscookies.com.br). Cardapio interativo com carrinho, calculo automatico de frete gratis e checkout que envia o pedido formatado direto ao WhatsApp - sem taxas de intermediarios. Principal canal de vendas da confeitaria, com margem muito superior ao iFood.',
-      10
+      'Plataforma de e-commerce para confeitaria artesanal (wingscookies.com.br). Cardápio interativo com carrinho, cálculo automático de frete grátis e checkout que envia o pedido formatado direto ao WhatsApp — sem taxas de intermediários. Principal canal de vendas da confeitaria, com margem muito superior ao iFood.'
     );
-    bullet('Checkout sem backend: toda a logica de carrinho, frete e montagem do pedido roda 100% no frontend - pedido formatado em Markdown enviado via wa.me.');
-    bullet('Logica de frete inteligente: retirada gratis, entrega com taxa fixa e frete gratis a partir de 6 itens, com contador "faltam X cookies" para incentivar o cliente.');
+    bullet('Checkout sem backend: toda a lógica de carrinho, frete e montagem do pedido roda 100% no frontend — pedido formatado em Markdown enviado via wa.me.');
+    bullet('Lógica de frete inteligente: retirada grátis, entrega com taxa fixa e frete grátis a partir de 6 itens, com contador “faltam X cookies” para incentivar o cliente.');
 
-    // ========== FORMACAO ==========
-    sectionTitle('Formacao Academica');
+    // ===== FORMAÇÃO =====
+    sectionTitle('Formação Acadêmica');
 
-    ensureSpace(28);
+    ensureSpace(42);
     setText(11, 'bold', COLOR_TEXT);
-    doc.text('Pos-Graduacao em Full Stack Development', MARGIN_X, y);
+    doc.text('Pós-Graduação em Full Stack Development', MARGIN_X, y);
     setText(10, 'normal', COLOR_MUTED);
-    doc.text('Mar/2025 - Mar/2026', MARGIN_X + CONTENT_W, y, { align: 'right' });
-    y += 13;
+    doc.text('Mar/2025 — Mar/2026', MARGIN_X + CONTENT_W, y, { align: 'right' });
+    y += 15;
     setText(10, 'normal', COLOR_ACCENT);
     doc.text('FIAP', MARGIN_X, y);
-    y += 12;
-    writeParagraph('Desafios praticos em grupo a cada trimestre. Migracao da base Oracle (Designer, SQL Developer) para MySQL Workbench e PostgreSQL nos projetos aplicados.', 10);
+    y += 14;
+    writeParagraph('Desafios práticos em grupo a cada trimestre. Migração da base Oracle (Designer, SQL Developer) para MySQL Workbench e PostgreSQL nos projetos aplicados.');
 
-    ensureSpace(28);
-    y += 4;
+    y += 6;
+    ensureSpace(42);
     setText(11, 'bold', COLOR_TEXT);
-    doc.text('Bacharelado em Sistemas de Informacao', MARGIN_X, y);
+    doc.text('Bacharelado em Sistemas de Informação', MARGIN_X, y);
     setText(10, 'normal', COLOR_MUTED);
-    doc.text('Concluido', MARGIN_X + CONTENT_W, y, { align: 'right' });
-    y += 13;
+    doc.text('Concluído', MARGIN_X + CONTENT_W, y, { align: 'right' });
+    y += 15;
     setText(10, 'normal', COLOR_ACCENT);
     doc.text('Unifio', MARGIN_X, y);
-    y += 12;
-    writeParagraph('Formacao ampla em engenharia de software, algoritmos, estrutura de dados, modelagem de sistemas, gestao e processos.', 10);
+    y += 14;
+    writeParagraph('Formação ampla em engenharia de software, algoritmos, estrutura de dados, modelagem de sistemas, gestão e processos.');
 
-    // ========== CONTATO ==========
+    // ===== CONTATO =====
     sectionTitle('Contato');
-    setText(10.5, 'normal', COLOR_TEXT);
     const contacts = [
-      ['E-mail:',    'guilhermemendescarvalho1@gmail.com'],
-      ['LinkedIn:',  'linkedin.com/in/guilherme-mendes-carvalho'],
-      ['Projeto:',   'gmhome.com.br'],
-      ['Projeto:',   'wingscookies.com.br']
+      ['E-mail:',   'guilhermemendescarvalho1@gmail.com'],
+      ['LinkedIn:', 'linkedin.com/in/guilherme-mendes-carvalho'],
+      ['Projeto:',  'gmhome.com.br'],
+      ['Projeto:',  'wingscookies.com.br']
     ];
     contacts.forEach(([k, v]) => {
-      ensureSpace(14);
-      setText(10.5, 'bold', COLOR_TEXT);
+      ensureSpace(16);
+      setText(10, 'bold', COLOR_TEXT);
       doc.text(k, MARGIN_X, y);
-      setText(10.5, 'normal', COLOR_ACCENT);
-      doc.text(v, MARGIN_X + 70, y);
-      y += 14;
+      setText(10, 'normal', COLOR_ACCENT);
+      doc.text(v, MARGIN_X + 72, y);
+      y += 16;
     });
 
-    // Rodape com numeracao de paginas (texto, nao imagem)
+    // Rodapé
     const pages = doc.getNumberOfPages();
     for (let i = 1; i <= pages; i++) {
       doc.setPage(i);
       setText(8.5, 'normal', COLOR_MUTED);
       doc.text(
-        'Guilherme Mendes Carvalho - Desenvolvedor Full-Stack - Pagina ' + i + ' de ' + pages,
-        PAGE_W / 2,
-        PAGE_H - 22,
-        { align: 'center' }
+        'Guilherme Mendes Carvalho — Desenvolvedor Full-Stack — Página ' + i + ' de ' + pages,
+        PAGE_W / 2, PAGE_H - 22, { align: 'center' }
       );
     }
 
